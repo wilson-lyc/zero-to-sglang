@@ -169,6 +169,9 @@ def check_links(rep: Report) -> None:
                 resolved = resolve_relative(f, t)
                 if resolved.exists() or resolved.with_suffix(".md").exists():
                     continue
+                # VitePress serves public/ at the site root.
+                if bare.startswith("/") and (REPO / "public" / bare.lstrip("/")).is_file():
+                    continue
                 rep.error(f, i, f"broken link: {t}")
 
 
@@ -188,7 +191,7 @@ def check_dist(dist: Path, rep: Report) -> None:
             if not stub.exists():
                 rep.error(page, 1, f"missing redirect stub for the old URL: {Path(*url.parts[1:])}")
                 continue
-            target = "/zero-to-sglang/eng/" if url == Path("ch/index.html") else f"/zero-to-sglang/{url}"
+            target = "/eng/" if url == Path("ch/index.html") else f"/{url.as_posix()}"
             html = unquote(stub.read_text(encoding="utf-8"))
             if f'content="0; url={target}"' not in html:
                 rep.error(stub, 1, f"incorrect redirect target: expected {target}")
